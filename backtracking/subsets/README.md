@@ -32,6 +32,55 @@ A cleaner way to phrase it: at each recursive call starting from index `start`, 
 
 The base case is implicit: when `start == n`, the loop simply doesn't execute and the call returns after having already recorded the subset at entry.
 
+## Recursion Tree
+
+For `nums = [1,2,3]`. Every node is recorded as a subset (not just the leaves). Edge labels show the element chosen; children only pick elements to the right of the last choice.
+
+```
+                    []
+           +1/      |+2      \+3
+          [1]      [2]       [3]
+       +2/   \+3    |+3
+      [1,2] [1,3] [2,3]
+     +3|
+   [1,2,3]
+```
+
+Pre-order traversal of this tree gives the output order: `[], [1], [1,2], [1,2,3], [1,3], [2], [2,3], [3]`.
+
+## Trace
+
+`nums = [1,2,3]` (indentation = recursion depth):
+
+```
+backtrack(0)  current=[]           -> record []
+  i=0  push 1  current=[1]
+  backtrack(1)                     -> record [1]
+    i=1  push 2  current=[1,2]
+    backtrack(2)                   -> record [1,2]
+      i=2  push 3  current=[1,2,3]
+      backtrack(3)                 -> record [1,2,3]
+        (start == n, loop empty, return)
+      pop  current=[1,2]
+    pop  current=[1]
+    i=2  push 3  current=[1,3]
+    backtrack(3)                   -> record [1,3]
+    pop  current=[1]
+  pop  current=[]
+  i=1  push 2  current=[2]
+  backtrack(2)                     -> record [2]
+    i=2  push 3  current=[2,3]
+    backtrack(3)                   -> record [2,3]
+    pop  current=[2]
+  pop  current=[]
+  i=2  push 3  current=[3]
+  backtrack(3)                     -> record [3]
+  pop  current=[]
+return [[], [1], [1,2], [1,2,3], [1,3], [2], [2,3], [3]]
+```
+
+Why `current[:]` matters: if you record `current` itself instead of a copy, all 8 entries point to the same list. The pops empty it, so the result ends up as eight empty lists.
+
 ## Edge Cases
 
 - **Single element** (`nums = [0]`): produces exactly `[[], [0]]`.
